@@ -1,0 +1,9 @@
+{
+  "name": "pastebox",
+  "version": "1.0.0",
+  "description": "Self-hostable pastebin with SQLite storage, expiry, and a raw view.",
+  "main": "server.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "license": "MIT"
+}
