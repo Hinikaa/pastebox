@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pastebox</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 700px; margin: 3rem auto; padding: 0 1rem; font: 15px/1.5 -apple-system, sans-serif; }
+  h1 { font-size: 1.1rem; }
+  textarea { width: 100%; min-height: 16rem; font-family: ui-monospace, monospace; font-size: 13px; padding: .5rem; }
+  select, button { font-size: .9rem; padding: .4rem .7rem; }
+  #result { margin-top: 1rem; }
+  #result a { font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>pastebox</h1>
+<textarea id="content" placeholder="paste text here"></textarea>
+<p>
+  expires:
+  <select id="expiry">
+    <option value="0">never</option>
+    <option value="3600">1 hour</option>
+    <option value="86400" selected>1 day</option>
+    <option value="604800">1 week</option>
+  </select>
+  <button id="submit">create paste</button>
+</p>
+<div id="result"></div>
+<script>
+document.getElementById("submit").addEventListener("click", async () => {
+  const content = document.getElementById("content").value;
+  const expiresInSeconds = parseInt(document.getElementById("expiry").value, 10) || undefined;
+  const res = await fetch("/api/paste", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content, expiresInSeconds }),
+  });
+  const result = document.getElementById("result");
+  if (!res.ok) {
+    result.textContent = "error: " + (await res.text());
+    return;
+  }
+  const data = await res.json();
+  const link = new URL(data.url, location.href).toString();
+  result.innerHTML = `<a href="${link}">${link}</a>`;
+});
+</script>
+</body>
+</html>
