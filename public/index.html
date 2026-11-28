@@ -1,51 +1,1239 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pastebox</title>
+<!--PASTE_DATA-->
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 700px; margin: 3rem auto; padding: 0 1rem; font: 15px/1.5 -apple-system, sans-serif; }
-  h1 { font-size: 1.1rem; }
-  textarea { width: 100%; min-height: 16rem; font-family: ui-monospace, monospace; font-size: 13px; padding: .5rem; }
-  select, button { font-size: .9rem; padding: .4rem .7rem; }
-  #result { margin-top: 1rem; }
-  #result a { font-family: ui-monospace, monospace; }
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #11131c;
+    --bg-elevated: #171a26;
+    --surface: #1b1f2e;
+    --surface-2: #22273a;
+    --border: #2a3047;
+    --border-strong: #39415e;
+    --text: #c0caf5;
+    --text-bright: #e2e8ff;
+    --muted: #7880a4;
+    --accent: #7aa2f7;
+    --accent-hover: #8fb3ff;
+    --accent-soft: rgba(122, 162, 247, 0.14);
+    --green: #9ece6a;
+    --green-soft: rgba(158, 206, 106, 0.14);
+    --red: #f7768e;
+    --red-soft: rgba(247, 118, 142, 0.14);
+    --amber: #e0af68;
+    --amber-soft: rgba(224, 175, 104, 0.14);
+    --purple: #bb9af7;
+    --cyan: #7dcfff;
+    --orange: #ff9e64;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+    --code-bg: #141722;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f6fc;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eef2fa;
+    --border: #dce2f0;
+    --border-strong: #c2cce0;
+    --text: #2a3147;
+    --text-bright: #141926;
+    --muted: #687391;
+    --accent: #3d6be0;
+    --accent-hover: #2d59cc;
+    --accent-soft: rgba(61, 107, 224, 0.11);
+    --green: #2c7a39;
+    --green-soft: rgba(44, 122, 57, 0.12);
+    --red: #c93450;
+    --red-soft: rgba(201, 52, 80, 0.11);
+    --amber: #9b6400;
+    --amber-soft: rgba(155, 100, 0, 0.11);
+    --purple: #7842c8;
+    --cyan: #0b7299;
+    --orange: #b85314;
+    --shadow: 0 10px 30px rgba(20, 25, 38, 0.08);
+    --code-bg: #f8faff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 22px 36px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-bright);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .brand:hover { text-decoration: none; }
+
+  .brand-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons & Inputs */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s, color 0.14s, transform 0.08s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e121e;
+    font-weight: 600;
+  }
+  [data-theme="light"] .btn-primary { color: #ffffff; }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-danger-active {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .btn-success {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .btn-sm {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .input, .select {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text-bright);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+  .input:focus, .select:focus {
+    border-color: var(--accent);
+  }
+  .input::placeholder { color: var(--muted); }
+
+  /* Grid layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .title-input {
+    width: 220px;
+    max-width: 100%;
+  }
+
+  .burn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+  .btn-danger-active .burn-dot {
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  /* Editor */
+  .editor-wrap {
+    background: var(--code-bg);
+  }
+
+  .editor-textarea {
+    width: 100%;
+    min-height: 410px;
+    resize: vertical;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-bright);
+    padding: 16px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.62;
+    tab-size: 2;
+    display: block;
+  }
+  .editor-textarea::placeholder { color: var(--muted); opacity: 0.72; }
+
+  .card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-text {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .kbd {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  /* Result / Status banner */
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .banner-ok {
+    border-color: rgba(122, 162, 247, 0.45);
+    background: var(--accent-soft);
+  }
+  .banner-burn {
+    border-color: rgba(247, 118, 142, 0.45);
+    background: var(--red-soft);
+    color: var(--red);
+    margin-top: 0;
+    margin-bottom: 14px;
+  }
+  .banner-err {
+    border-color: rgba(247, 118, 142, 0.45);
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Viewer */
+  .viewer-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .viewer-title h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(122, 162, 247, 0.25);
+  }
+  .pill-muted {
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--border);
+    font-weight: 500;
+  }
+  .pill-amber {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: rgba(224, 175, 104, 0.28);
+  }
+  .pill-red {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: rgba(247, 118, 142, 0.3);
+  }
+
+  .code-viewer {
+    background: var(--code-bg);
+    overflow-x: auto;
+    padding: 12px 0;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.62;
+  }
+
+  .code-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .code-line:hover td {
+    background: rgba(122, 162, 247, 0.05);
+  }
+  .ln {
+    width: 1%;
+    min-width: 44px;
+    padding: 0 14px 0 14px;
+    text-align: right;
+    color: var(--muted);
+    opacity: 0.6;
+    user-select: none;
+    vertical-align: top;
+    font-size: 12px;
+  }
+  .lc {
+    padding: 0 18px 0 4px;
+    white-space: pre;
+    color: var(--text-bright);
+    vertical-align: top;
+  }
+
+  /* Syntax highlighting tokens (Tokyo Night harmonized) */
+  .tok-kw   { color: var(--purple); font-weight: 500; }
+  .tok-type { color: var(--cyan); }
+  .tok-str  { color: var(--green); }
+  .tok-num  { color: var(--orange); }
+  .tok-com  { color: var(--muted); font-style: italic; }
+  .tok-fn   { color: var(--accent); }
+  .tok-meta { color: var(--amber); }
+  .tok-attr { color: var(--cyan); }
+  .tok-tag  { color: var(--red); }
+  .tok-op   { color: var(--muted); }
+  .tok-hunk { color: var(--accent); font-weight: 600; }
+  .tok-add  { color: var(--green); }
+  .tok-del  { color: var(--red); }
+  .line-add td.lc { background: rgba(158, 206, 106, 0.08); }
+  .line-del td.lc { background: rgba(247, 118, 142, 0.08); }
+
+  /* Sidebar */
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+
+  .recent-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recent-item {
+    display: block;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.12s;
+  }
+  .recent-item:last-child { border-bottom: 0; }
+  .recent-item:hover {
+    background: var(--surface-2);
+    text-decoration: none;
+  }
+  .recent-item.active {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .recent-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .recent-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .recent-preview {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .recent-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .empty-state {
+    padding: 20px 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
-<h1>pastebox</h1>
-<textarea id="content" placeholder="paste text here"></textarea>
-<p>
-  expires:
-  <select id="expiry">
-    <option value="0">never</option>
-    <option value="3600">1 hour</option>
-    <option value="86400" selected>1 day</option>
-    <option value="604800">1 week</option>
-  </select>
-  <button id="submit">create paste</button>
-</p>
-<div id="result"></div>
+<div class="app-shell">
+  <header class="topbar">
+    <a href="/" class="brand" id="home-link">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#1b1f2e" stroke="#7aa2f7" stroke-width="3.5"/>
+        <path d="M22 18h14l10 10v18a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#23283d" stroke="#7aa2f7" stroke-width="2.5"/>
+        <path d="M36 18v10h10" stroke="#7aa2f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 35h16M24 42h11" stroke="#9ece6a" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <span>pastebox</span>
+      <span class="brand-sub mono" id="storage-badge">ready</span>
+    </a>
+    <div class="topbar-actions">
+      <a href="/" class="btn hidden" id="new-paste-btn">+ New Paste</a>
+      <button type="button" class="btn" id="theme-toggle" title="Toggle dark/light theme">Theme: Dark</button>
+    </div>
+  </header>
+
+  <!-- Burn notice for single-read pastes -->
+  <div class="banner banner-burn hidden" id="burn-notice">
+    <span><strong>Burned after reading:</strong> this paste was permanently deleted from the server when you opened it.</span>
+    <button type="button" class="btn btn-sm" id="burn-copy-btn">Copy Before Leaving</button>
+  </div>
+
+  <!--PASTE_FALLBACK-->
+
+  <div class="workspace">
+    <main>
+      <!-- Compose Card -->
+      <section class="card" id="compose-card">
+        <div class="card-toolbar">
+          <div class="toolbar-group">
+            <input type="text" id="title-input" class="input title-input" maxlength="120" placeholder="title or filename (optional)">
+            <select id="lang-select" class="select mono" aria-label="Syntax language">
+              <option value="text">text</option>
+              <option value="js">js</option>
+              <option value="ts">ts</option>
+              <option value="python">python</option>
+              <option value="cpp">cpp</option>
+              <option value="lua">lua</option>
+              <option value="bash">bash</option>
+              <option value="json">json</option>
+              <option value="html">html</option>
+              <option value="css">css</option>
+              <option value="sql">sql</option>
+              <option value="diff">diff</option>
+            </select>
+            <select id="expiry-select" class="select" aria-label="Expiration">
+              <option value="10m">10 minutes</option>
+              <option value="1h">1 hour</option>
+              <option value="24h" selected>24 hours</option>
+              <option value="7d">7 days</option>
+              <option value="never">never</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn" id="burn-toggle" aria-pressed="false">
+              <span class="burn-dot"></span>
+              <span>Burn after read</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea id="content-input" class="editor-textarea" spellcheck="false" placeholder="Paste code, logs, or notes here..."></textarea>
+        </div>
+
+        <div class="card-footer">
+          <div class="meta-text mono" id="editor-stats">0 lines · 0 B / 1.0 MiB</div>
+          <div class="toolbar-group">
+            <span class="meta-text"><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span></span>
+            <button type="button" class="btn btn-primary" id="submit-btn">Create Paste</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result Banner -->
+      <div class="banner banner-ok hidden" id="result-banner">
+        <div>
+          <div style="font-weight:600;color:var(--text-bright)" id="result-label">Paste created</div>
+          <a id="result-link" class="mono" href="#"></a>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm" id="result-copy-btn">Copy URL</button>
+          <a id="result-open-btn" class="btn btn-sm btn-primary" href="#">Open</a>
+          <a id="result-raw-btn" class="btn btn-sm" href="#">Raw</a>
+        </div>
+      </div>
+
+      <div class="banner banner-err hidden" id="error-banner"></div>
+
+      <!-- Viewer Card -->
+      <section class="card hidden" id="viewer-card">
+        <div class="card-toolbar">
+          <div class="viewer-title">
+            <h1 id="view-title">Untitled paste</h1>
+            <span class="pill mono" id="view-lang">text</span>
+            <span class="pill pill-muted mono" id="view-stats">0 lines</span>
+            <span class="pill pill-amber hidden" id="view-expiry"></span>
+            <span class="pill pill-red hidden" id="view-burn">burned</span>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-primary" id="copy-content-btn">Copy</button>
+            <button type="button" class="btn btn-sm" id="copy-url-btn">Copy URL</button>
+            <a class="btn btn-sm" id="raw-link" href="#">Raw</a>
+            <button type="button" class="btn btn-sm" id="download-btn">Download</button>
+            <button type="button" class="btn btn-sm" id="fork-btn">Fork</button>
+          </div>
+        </div>
+        <div class="code-viewer" id="code-viewer"></div>
+      </section>
+    </main>
+
+    <aside class="card">
+      <div class="sidebar-header">
+        <span>Recent Pastes</span>
+        <span class="meta-text mono" id="recent-count">0</span>
+      </div>
+      <div class="recent-list" id="recent-list">
+        <div class="empty-state">Loading recent pastes...</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
 <script>
-document.getElementById("submit").addEventListener("click", async () => {
-  const content = document.getElementById("content").value;
-  const expiresInSeconds = parseInt(document.getElementById("expiry").value, 10) || undefined;
-  const res = await fetch("/api/paste", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content, expiresInSeconds }),
-  });
-  const result = document.getElementById("result");
-  if (!res.ok) {
-    result.textContent = "error: " + (await res.text());
-    return;
+(function () {
+  "use strict";
+
+  const THEME_KEY = "pastebox-theme";
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+
+  function applyTheme(theme) {
+    htmlEl.setAttribute("data-theme", theme);
+    themeBtn.textContent = theme === "dark" ? "Theme: Dark" : "Theme: Light";
   }
-  const data = await res.json();
-  const link = new URL(data.url, location.href).toString();
-  result.innerHTML = `<a href="${link}">${link}</a>`;
-});
+
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  const initialTheme = savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  applyTheme(initialTheme);
+
+  themeBtn.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KiB";
+    return (n / (1024 * 1024)).toFixed(2) + " MiB";
+  }
+
+  function relativeTime(ts) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return diffSec + "s ago";
+    if (diffSec < 3600) return Math.floor(diffSec / 60) + "m ago";
+    if (diffSec < 86400) return Math.floor(diffSec / 3600) + "h ago";
+    return Math.floor(diffSec / 86400) + "d ago";
+  }
+
+  function formatRemaining(expiresAt) {
+    if (!expiresAt) return "never expires";
+    const sec = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+    if (sec < 60) return "expires in " + sec + "s";
+    if (sec < 3600) return "expires in " + Math.ceil(sec / 60) + "m";
+    if (sec < 86400) return "expires in " + Math.ceil(sec / 3600) + "h";
+    return "expires in " + Math.ceil(sec / 86400) + "d";
+  }
+
+  // Lightweight single-pass syntax tokenizer for 12 supported languages
+  const LANG_RULES = {
+    js: {
+      kw: /\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|default|break|continue|async|await|import|from|export|class|extends|new|try|catch|finally|throw|typeof|instanceof|in|of|yield)\b/y,
+      type: /\b(?:true|false|null|undefined|this|super|Promise|Array|Map|Set|JSON|Math|console|Buffer|process|Error)\b/y,
+      com: /\/\/[^\n]*|\/\*[\s\S]*?\*\//y,
+      str: /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/y,
+      num: /\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/y,
+    },
+    ts: {
+      kw: /\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|default|break|continue|async|await|import|from|export|class|extends|implements|interface|type|enum|namespace|readonly|private|public|protected|as|satisfies|keyof|infer|new|try|catch|finally|throw|typeof|instanceof|in|of|yield)\b/y,
+      type: /\b(?:string|number|boolean|void|never|unknown|any|true|false|null|undefined|this|super|Promise|Array|Map|Set|Record|Partial|Required|Readonly|JSON|Math|console|Buffer|process|Error)\b/y,
+      com: /\/\/[^\n]*|\/\*[\s\S]*?\*\//y,
+      str: /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/y,
+      num: /\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/y,
+    },
+    python: {
+      kw: /\b(?:def|class|return|if|elif|else|for|while|break|continue|pass|import|from|as|with|try|except|finally|raise|yield|lambda|async|await|in|is|not|and|or|global|nonlocal|assert|del|match|case)\b/y,
+      type: /\b(?:True|False|None|self|cls|int|str|float|bool|list|dict|set|tuple|print|len|range|enumerate|isinstance|Exception)\b/y,
+      com: /#[^\n]*/y,
+      meta: /@[A-Za-z_][\w.]*/y,
+      str: /(?:[fFrRbBuU]{0,2})(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/y,
+      num: /\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/y,
+    },
+    cpp: {
+      kw: /\b(?:auto|break|case|catch|class|const|constexpr|continue|default|delete|do|else|enum|explicit|extern|for|friend|goto|if|inline|mutable|namespace|new|noexcept|nullptr|operator|private|protected|public|return|sizeof|static|static_assert|struct|switch|template|this|throw|try|typedef|typename|using|virtual|volatile|while)\b/y,
+      type: /\b(?:bool|char|double|float|int|long|short|signed|unsigned|void|size_t|uint8_t|uint16_t|uint32_t|uint64_t|int32_t|int64_t|std|string|vector|unique_ptr|shared_ptr|true|false)\b/y,
+      com: /\/\/[^\n]*|\/\*[\s\S]*?\*\//y,
+      meta: /#\s*[a-zA-Z_]\w*[^\n]*/y,
+      str: /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/y,
+      num: /\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[uUlLfF]*)\b/y,
+    },
+    lua: {
+      kw: /\b(?:and|break|do|else|elseif|end|for|function|goto|if|in|local|not|or|repeat|return|then|until|while)\b/y,
+      type: /\b(?:true|false|nil|self|pairs|ipairs|table|string|math|io|os|require|print|error|pcall|xpcall|setmetatable|getmetatable|tonumber|tostring|type)\b/y,
+      com: /--\[\[[\s\S]*?\]\]|--[^\n]*/y,
+      str: /\[\[[\s\S]*?\]\]|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/y,
+      num: /\b(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/y,
+    },
+    bash: {
+      kw: /\b(?:if|then|else|elif|fi|for|while|until|do|done|case|esac|in|function|return|exit|local|export|readonly|unset|shift|source)\b/y,
+      type: /\b(?:true|false|echo|printf|cd|pwd|ls|cat|grep|awk|sed|curl|git|npm|node|docker|chmod|mkdir|rm|cp|mv|kill|set|trap|eval|exec|test)\b/y,
+      com: /#[^\n]*/y,
+      attr: /\$\{[^}]+\}|\$[A-Za-z_]\w*|\$[0-9@*#?$!]/y,
+      str: /"(?:\\[\s\S]|[^"\\])*"|'[^']*'/y,
+      num: /\b\d+\b/y,
+    },
+    sql: {
+      kw: /\b(?:SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|ALTER|DROP|TABLE|INDEX|VIEW|JOIN|INNER|LEFT|RIGHT|OUTER|ON|AS|AND|OR|NOT|NULL|IS|IN|EXISTS|BETWEEN|LIKE|ORDER|BY|GROUP|HAVING|LIMIT|OFFSET|UNION|ALL|DISTINCT|PRIMARY|KEY|FOREIGN|REFERENCES|DEFAULT|AUTOINCREMENT|IF|CASE|WHEN|THEN|ELSE|END|BEGIN|COMMIT|ROLLBACK|TRANSACTION|EXPLAIN)\b/iy,
+      type: /\b(?:INTEGER|TEXT|REAL|BLOB|VARCHAR|CHAR|BOOLEAN|TIMESTAMP|DATE|COUNT|SUM|AVG|MIN|MAX|COALESCE|NOW|TRUE|FALSE)\b/iy,
+      com: /--[^\n]*|\/\*[\s\S]*?\*\//y,
+      str: /'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`/y,
+      num: /\b\d+(?:\.\d+)?\b/y,
+    },
+  };
+
+  function tokenizeGeneric(code, rule) {
+    const tokens = [];
+    const len = code.length;
+    let i = 0;
+    const fnRe = /[A-Za-z_$][\w$]*(?=\s*\()/y;
+    const identRe = /[A-Za-z_$][\w$]*/y;
+
+    const tryMatch = (re) => {
+      if (!re) return null;
+      re.lastIndex = i;
+      return re.exec(code);
+    };
+
+    let plainStart = 0;
+    const flushPlain = (end) => {
+      if (end > plainStart) {
+        tokens.push(["", code.slice(plainStart, end)]);
+      }
+    };
+
+    while (i < len) {
+      let m = tryMatch(rule.com);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-com", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      if (rule.meta && (m = tryMatch(rule.meta))) {
+        flushPlain(i);
+        tokens.push(["tok-meta", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      if (rule.attr && (m = tryMatch(rule.attr))) {
+        flushPlain(i);
+        tokens.push(["tok-attr", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(rule.str);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-str", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(rule.num);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-num", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(rule.kw);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-kw", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(rule.type);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-type", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(fnRe);
+      if (m) {
+        flushPlain(i);
+        tokens.push(["tok-fn", m[0]]);
+        i += m[0].length;
+        plainStart = i;
+        continue;
+      }
+      m = tryMatch(identRe);
+      if (m) {
+        i += m[0].length;
+        continue;
+      }
+      i++;
+    }
+    flushPlain(len);
+    return tokens;
+  }
+
+  function tokenizeJson(code) {
+    const tokens = [];
+    const re = /("(?:\\[\s\S]|[^"\\])*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) tokens.push(["", code.slice(last, m.index)]);
+      if (m[1]) {
+        if (m[2]) {
+          tokens.push(["tok-attr", m[1]]);
+          tokens.push(["tok-op", m[2]]);
+        } else {
+          tokens.push(["tok-str", m[1]]);
+        }
+      } else if (/^(?:true|false|null)$/.test(m[0])) {
+        tokens.push(["tok-kw", m[0]]);
+      } else {
+        tokens.push(["tok-num", m[0]]);
+      }
+      last = re.lastIndex;
+    }
+    if (last < code.length) tokens.push(["", code.slice(last)]);
+    return tokens;
+  }
+
+  function tokenizeCss(code) {
+    const tokens = [];
+    const re = /\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|@[a-zA-Z-]+|#[0-9a-fA-F]{3,8}\b|[a-zA-Z-]+(?=\s*:)|[.#][a-zA-Z_-][\w-]*|-?\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|s|ms|deg|fr)?|\b!important\b/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) tokens.push(["", code.slice(last, m.index)]);
+      const tok = m[0];
+      let cls = "";
+      if (tok.startsWith("/*")) cls = "tok-com";
+      else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+      else if (tok.startsWith("@")) cls = "tok-meta";
+      else if (tok === "!important") cls = "tok-kw";
+      else if (/^#[0-9a-fA-F]{3,8}$/.test(tok) || /^-?\d/.test(tok)) cls = "tok-num";
+      else if (tok.startsWith(".") || tok.startsWith("#")) cls = "tok-tag";
+      else cls = "tok-attr";
+      tokens.push([cls, tok]);
+      last = re.lastIndex;
+    }
+    if (last < code.length) tokens.push(["", code.slice(last)]);
+    return tokens;
+  }
+
+  function tokenizeHtml(code) {
+    const tokens = [];
+    const re = /<!--[\s\S]*?-->|<!DOCTYPE[^>]*>|<\/?[A-Za-z0-9-]+|\/?>|[A-Za-z_:][\w:.-]*(?=\s*=)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      if (m.index > last) tokens.push(["", code.slice(last, m.index)]);
+      const tok = m[0];
+      let cls = "";
+      if (tok.startsWith("<!--")) cls = "tok-com";
+      else if (tok.startsWith("<!DOCTYPE")) cls = "tok-meta";
+      else if (tok.startsWith("<") || tok === ">" || tok === "/>") cls = "tok-tag";
+      else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+      else cls = "tok-attr";
+      tokens.push([cls, tok]);
+      last = re.lastIndex;
+    }
+    if (last < code.length) tokens.push(["", code.slice(last)]);
+    return tokens;
+  }
+
+  function buildLinesHtml(code, lang) {
+    if (lang === "diff") {
+      const rawLines = code.split("\n");
+      return rawLines.map((line) => {
+        let cls = "";
+        let rowCls = "code-line";
+        if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") || line.startsWith("index ")) {
+          cls = "tok-meta";
+        } else if (line.startsWith("@@")) {
+          cls = "tok-hunk";
+        } else if (line.startsWith("+")) {
+          cls = "tok-add";
+          rowCls = "code-line line-add";
+        } else if (line.startsWith("-")) {
+          cls = "tok-del";
+          rowCls = "code-line line-del";
+        }
+        const safe = escHtml(line) || " ";
+        const body = cls ? `<span class="${cls}">${safe}</span>` : safe;
+        return { rowCls, html: body };
+      });
+    }
+
+    let tokens;
+    if (lang === "text" || !lang) {
+      tokens = [["", code]];
+    } else if (lang === "json") {
+      tokens = tokenizeJson(code);
+    } else if (lang === "css") {
+      tokens = tokenizeCss(code);
+    } else if (lang === "html") {
+      tokens = tokenizeHtml(code);
+    } else if (LANG_RULES[lang]) {
+      tokens = tokenizeGeneric(code, LANG_RULES[lang]);
+    } else {
+      tokens = [["", code]];
+    }
+
+    const lines = [""];
+    for (const [cls, text] of tokens) {
+      const parts = text.split("\n");
+      for (let idx = 0; idx < parts.length; idx++) {
+        if (idx > 0) lines.push("");
+        const segment = parts[idx];
+        if (!segment) continue;
+        const safe = escHtml(segment);
+        lines[lines.length - 1] += cls ? `<span class="${cls}">${safe}</span>` : safe;
+      }
+    }
+
+    return lines.map((html) => ({ rowCls: "code-line", html: html || " " }));
+  }
+
+  function renderCodeTable(container, code, lang) {
+    const lineObjs = buildLinesHtml(code, lang);
+    const rows = lineObjs
+      .map(
+        (line, idx) =>
+          `<tr class="${line.rowCls}"><td class="ln">${idx + 1}</td><td class="lc">${line.html}</td></tr>`
+      )
+      .join("");
+    container.innerHTML = `<table class="code-table"><tbody>${rows}</tbody></table>`;
+  }
+
+  // Copy helper with fallback
+  async function copyText(text, btn, labelAfter) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = labelAfter || "Copied!";
+      btn.classList.add("btn-success");
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove("btn-success");
+      }, 1500);
+    }
+  }
+
+  // Composer elements
+  const composeCard = document.getElementById("compose-card");
+  const viewerCard = document.getElementById("viewer-card");
+  const newPasteBtn = document.getElementById("new-paste-btn");
+  const titleInput = document.getElementById("title-input");
+  const langSelect = document.getElementById("lang-select");
+  const expirySelect = document.getElementById("expiry-select");
+  const burnToggle = document.getElementById("burn-toggle");
+  const contentInput = document.getElementById("content-input");
+  const editorStats = document.getElementById("editor-stats");
+  const submitBtn = document.getElementById("submit-btn");
+  const resultBanner = document.getElementById("result-banner");
+  const resultLabel = document.getElementById("result-label");
+  const resultLink = document.getElementById("result-link");
+  const resultCopyBtn = document.getElementById("result-copy-btn");
+  const resultOpenBtn = document.getElementById("result-open-btn");
+  const resultRawBtn = document.getElementById("result-raw-btn");
+  const errorBanner = document.getElementById("error-banner");
+  const storageBadge = document.getElementById("storage-badge");
+
+  let maxBytesLimit = 1048576;
+  let burnEnabled = false;
+
+  function updateEditorStats() {
+    const val = contentInput.value;
+    const bytes = new TextEncoder().encode(val).length;
+    const lines = val.length === 0 ? 0 : val.split("\n").length;
+    editorStats.textContent = `${lines} ${lines === 1 ? "line" : "lines"} · ${formatBytes(bytes)} / ${formatBytes(maxBytesLimit)}`;
+    editorStats.style.color = bytes > maxBytesLimit ? "var(--red)" : "var(--muted)";
+  }
+
+  contentInput.addEventListener("input", updateEditorStats);
+  contentInput.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = contentInput.selectionStart;
+      const end = contentInput.selectionEnd;
+      contentInput.value = contentInput.value.slice(0, start) + "  " + contentInput.value.slice(end);
+      contentInput.selectionStart = contentInput.selectionEnd = start + 2;
+      updateEditorStats();
+    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      submitPaste();
+    }
+  });
+
+  burnToggle.addEventListener("click", () => {
+    burnEnabled = !burnEnabled;
+    burnToggle.setAttribute("aria-pressed", String(burnEnabled));
+    burnToggle.classList.toggle("btn-danger-active", burnEnabled);
+  });
+
+  async function submitPaste() {
+    errorBanner.classList.add("hidden");
+    const content = contentInput.value;
+    if (!content) {
+      errorBanner.textContent = "Paste content cannot be empty.";
+      errorBanner.classList.remove("hidden");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating...";
+    try {
+      const res = await fetch("/api/paste", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: titleInput.value.trim(),
+          content,
+          lang: langSelect.value,
+          expires: expirySelect.value,
+          burn: burnEnabled,
+        }),
+      });
+
+      if (!res.ok) {
+        let msg = "HTTP " + res.status;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.error) msg = errJson.error;
+        } catch {
+          msg = await res.text();
+        }
+        errorBanner.textContent = "Error: " + msg;
+        errorBanner.classList.remove("hidden");
+        return;
+      }
+
+      const data = await res.json();
+      const fullUrl = new URL(data.url, location.href).toString();
+      resultLabel.textContent = data.burn ? "Burn-after-reading paste created (share once)" : "Paste created";
+      resultLink.textContent = fullUrl;
+      resultLink.href = data.url;
+      resultOpenBtn.href = data.url;
+      resultRawBtn.href = data.raw;
+      resultCopyBtn.onclick = () => copyText(fullUrl, resultCopyBtn, "Copied!");
+      resultBanner.classList.remove("hidden");
+      loadRecentPastes();
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create Paste";
+    }
+  }
+
+  submitBtn.addEventListener("click", submitPaste);
+
+  // Recent pastes sidebar
+  async function loadRecentPastes(activeId) {
+    const listEl = document.getElementById("recent-list");
+    const countEl = document.getElementById("recent-count");
+    try {
+      const res = await fetch("/api/pastes?limit=15");
+      if (!res.ok) return;
+      const data = await res.json();
+      const pastes = Array.isArray(data.pastes) ? data.pastes : [];
+      countEl.textContent = String(pastes.length);
+      if (pastes.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No active pastes yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = pastes
+        .map((p) => {
+          const label = escHtml(p.title || p.id);
+          const preview = escHtml((p.preview || "").replace(/\s+/g, " ").trim());
+          const isActive = activeId && p.id === activeId ? " active" : "";
+          return `
+            <a href="/${encodeURIComponent(p.id)}" class="recent-item${isActive}">
+              <div class="recent-top">
+                <span class="recent-title">${label}</span>
+                <span class="pill mono">${escHtml(p.lang || "text")}</span>
+              </div>
+              <div class="recent-preview">${preview || "(empty)"}</div>
+              <div class="recent-meta mono">
+                <span>${p.lines}L · ${formatBytes(p.bytes)}</span>
+                <span>${relativeTime(p.createdAt)}</span>
+              </div>
+            </a>`;
+        })
+        .join("");
+    } catch {
+      listEl.innerHTML = `<div class="empty-state">Unable to load recent pastes.</div>`;
+    }
+  }
+
+  // Health metadata
+  fetch("/health")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((h) => {
+      if (!h) return;
+      if (h.storage) storageBadge.textContent = h.storage;
+      if (h.maxBytes) {
+        maxBytesLimit = h.maxBytes;
+        updateEditorStats();
+      }
+    })
+    .catch(() => {});
+
+  // Check if server injected paste data for /:id
+  const pasteScript = document.getElementById("paste-data");
+  let activePaste = null;
+  if (pasteScript) {
+    try {
+      activePaste = JSON.parse(pasteScript.textContent);
+    } catch {
+      activePaste = null;
+    }
+  }
+
+  if (activePaste) {
+    composeCard.classList.add("hidden");
+    viewerCard.classList.remove("hidden");
+    newPasteBtn.classList.remove("hidden");
+
+    const lines = activePaste.content.length === 0 ? 0 : activePaste.content.split("\n").length;
+    const bytes = new TextEncoder().encode(activePaste.content).length;
+
+    document.title = (activePaste.title || activePaste.id) + " — pastebox";
+    document.getElementById("view-title").textContent = activePaste.title || `paste/${activePaste.id}`;
+    document.getElementById("view-lang").textContent = activePaste.lang || "text";
+    document.getElementById("view-stats").textContent = `${lines} lines · ${formatBytes(bytes)}`;
+
+    const expEl = document.getElementById("view-expiry");
+    if (activePaste.expiresAt) {
+      expEl.textContent = formatRemaining(activePaste.expiresAt);
+      expEl.classList.remove("hidden");
+    }
+
+    const rawLink = document.getElementById("raw-link");
+    if (activePaste.burn) {
+      document.getElementById("view-burn").classList.remove("hidden");
+      document.getElementById("burn-notice").classList.remove("hidden");
+      rawLink.classList.add("hidden");
+      document.getElementById("burn-copy-btn").addEventListener("click", (e) => {
+        copyText(activePaste.content, e.currentTarget, "Copied!");
+      });
+    } else {
+      rawLink.href = activePaste.raw;
+    }
+
+    renderCodeTable(document.getElementById("code-viewer"), activePaste.content, activePaste.lang || "text");
+
+    document.getElementById("copy-content-btn").addEventListener("click", (e) => {
+      copyText(activePaste.content, e.currentTarget, "Copied!");
+    });
+    document.getElementById("copy-url-btn").addEventListener("click", (e) => {
+      copyText(location.href, e.currentTarget, "Copied!");
+    });
+    document.getElementById("download-btn").addEventListener("click", () => {
+      const extMap = { js: "js", ts: "ts", python: "py", cpp: "cpp", lua: "lua", bash: "sh", json: "json", html: "html", css: "css", sql: "sql", diff: "diff", text: "txt" };
+      const ext = extMap[activePaste.lang] || "txt";
+      const base = (activePaste.title || activePaste.id).replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filename = base.includes(".") ? base : `${base}.${ext}`;
+      const blob = new Blob([activePaste.content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("fork-btn").addEventListener("click", () => {
+      viewerCard.classList.add("hidden");
+      composeCard.classList.remove("hidden");
+      titleInput.value = activePaste.title || "";
+      langSelect.value = activePaste.lang || "text";
+      contentInput.value = activePaste.content;
+      updateEditorStats();
+      contentInput.focus();
+    });
+
+    loadRecentPastes(activePaste.id);
+  } else {
+    updateEditorStats();
+    loadRecentPastes();
+  }
+})();
 </script>
 </body>
 </html>

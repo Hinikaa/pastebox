@@ -1,2 +1,9 @@
 node_modules/
+*.db
+*.db-*
 *.sqlite
+*.sqlite-*
+pastebox.json
+*.tmp
+.DS_Store
+.env
